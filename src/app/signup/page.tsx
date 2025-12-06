@@ -65,10 +65,26 @@ export default function SignupPage() {
       // The onAuthStateChanged listener in the provider will handle the redirect.
     } catch (error: any) {
       console.error("Error during sign up:", error);
+      let errorMessage = 'An unexpected error occurred during sign up.';
+      if (error.code) {
+        switch (error.code) {
+          case 'auth/email-already-in-use':
+            errorMessage = 'This email address is already in use by another account.';
+            break;
+          case 'auth/weak-password':
+            errorMessage = 'The password is too weak. Please use a stronger password.';
+            break;
+          case 'auth/invalid-email':
+            errorMessage = 'The email address is not valid.';
+            break;
+          default:
+            errorMessage = error.message;
+        }
+      }
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
-        description: error.message || 'An unexpected error occurred during sign up.',
+        description: errorMessage,
       });
     }
   };
