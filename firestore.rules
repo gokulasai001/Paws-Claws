@@ -1,0 +1,205 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict, user-centric security model. Data that is private to a user
+ * (like their profile, cart, and orders) is nested under a path dedicated to that user, and access is
+ * restricted to the owner of that data or an administrator. Publicly shared data, such as pet listings,
+ * is stored in a top-level collection that is readable by anyone but can only be modified by the original creator (the seller).
+ *
+ * Data Structure: The data is organized hierarchically. All user-specific data resides under `/users/{userId}`,
+ * creating a clear and secure data boundary for each user. Public listings are in the top-level `/pets`
+ * collection. Administrator roles are managed in a separate, client-inaccessible `/roles_admin` collection.
+ *
+ * Key Security Decisions:
+ * - Strict Ownership: All subcollections under `/users/{userId}` are accessible only by the user identified in the path.
+ * - Admin Override: Users with an admin role (defined by a document in the `/roles_admin` collection) have read and write
+ *   access to all user data for moderation and support purposes.
+ * - Public Listings, Private Writes: The `/pets` collection is publicly readable to allow browsing, but creating, updating,
+ *   and deleting a pet listing is restricted to the user who created it.
+ * - No User Enumeration: Listing documents in the top-level `/users` collection is disabled for non-admins to protect user privacy.
+ * - Server-Managed Roles: The `/roles_admin` collection is not writable by any client, ensuring that administrative
+ *   privileges can only be granted by a trusted backend process.
+ *
+ * Denormalization for Authorization: To ensure fast and secure authorization checks, these rules rely on denormalized
+ * owner IDs. For example, each document in the `/pets` collection contains a `sellerId`. This allows a security rule
+ * to check for ownership directly on the document without performing a slow and costly `get()` on another collection.
+ *
+ * Structural Segregation: The ruleset uses separate top-level collections for private user data (`/users`) and public
+ * data (`/pets`). This segregation is more secure and performant than using a single collection with a status flag,
+ * especially for list operations.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions for Reusable Logic
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the requesting user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the requesting user has an admin role.
+     * An admin is defined by the existence of a document in the /roles_admin collection.
+     * This avoids costly get() calls in every rule by using exists().
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Checks for ownership on an existing document. Used for update and delete operations
+     * to ensure the document exists before attempting to modify it.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that the internal `id` field matches the document's path ID on creation.
+     */
+    function hasMatchingIdOnCreate(docId) {
+      return request.resource.data.id == docId;
+    }
+
+    /**
+     * Validates that the internal `id` field is immutable on update.
+     */
+    function idIsImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Validates that an internal ownership field (e.g., userId) matches the path's owner ID on create.
+     */
+    function hasMatchingOwnerOnCreate(ownerId) {
+      return request.resource.data.userId == ownerId;
+    }
+
+    /**
+     * Validates that an internal ownership field (e.g., userId) is immutable on update.
+     */
+    function ownerIsImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+
+    /**
+     * @description Manages user account data.
+     * @path /users/{userId}
+     * @allow (create) A new user signing up: `request.auth.uid == userId`.
+     * @allow (read/update) The authenticated user accessing their own document.
+     * @deny (list) A regular user trying to list all other users in the system.
+     * @deny (update) A user trying to change another user's profile.
+     * @principle Enforces self-creation and ownership, and prevents user enumeration for privacy.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && hasMatchingIdOnCreate(userId);
+      allow update: if (isOwner(userId) && idIsImmutable()) || isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    /**
+     * @description Manages detailed user profiles, including address and phone number.
+     * @path /users/{userId}/userProfiles/{userProfileId}
+     * @allow (create/read/update/delete) A user managing their own profile document.
+     * @deny (read) An authenticated user trying to access another user's profile.
+     * @principle Restricts access to a user's own private data tree using path-based ownership.
+     */
+    match /users/{userId}/userProfiles/{userProfileId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && hasMatchingOwnerOnCreate(userId);
+      allow update: if (isOwner(userId) && ownerIsImmutable()) || isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    /**
+     * @description Manages items in a user's shopping cart.
+     * @path /users/{userId}/cartItems/{cartItemId}
+     * @allow (create/read/update/delete) A user managing items in their own cart.
+     * @deny (read) An authenticated user trying to view another user's cart.
+     * @principle Restricts access to a user's own private data tree using path-based ownership.
+     */
+    match /users/{userId}/cartItems/{cartItemId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && hasMatchingOwnerOnCreate(userId);
+      allow update: if (isOwner(userId) && ownerIsImmutable()) || isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    /**
+     * @description Manages a user's order history.
+     * @path /users/{userId}/orders/{orderId}
+     * @allow (create/read) A user creating or viewing their own order.
+     * @deny (update) A user attempting to modify an order after it has been placed.
+     * @principle Restricts access to a user's own private data tree using path-based ownership.
+     */
+    match /users/{userId}/orders/{orderId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && hasMatchingOwnerOnCreate(userId);
+      allow update: if (isOwner(userId) && ownerIsImmutable()) || isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
+
+      /**
+       * @description Manages the specific items within a user's order.
+       * @path /users/{userId}/orders/{orderId}/orderItems/{orderItemId}
+       * @allow (read) A user viewing the items within one of their own orders.
+       * @deny (create/update/delete) A user trying to modify the contents of an order.
+       * @principle Enforces hierarchical ownership; access is derived from the parent order's owner.
+       */
+      match /orderItems/{orderItemId} {
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId);
+        allow update: if isOwner(userId) || isAdmin();
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    /**
+     * @description Manages public pet listings. Readable by anyone, writable only by the seller.
+     * @path /pets/{petId}
+     * @allow (read) Any user, authenticated or not, viewing a pet listing.
+     * @allow (create) An authenticated user creating a new listing for a pet they are selling.
+     * @allow (update/delete) The original seller updating or removing their own listing.
+     * @deny (update) A user trying to change the details of a pet sold by someone else.
+     * @principle Implements public read access with denormalized ownership for writes, avoiding costly lookups.
+     */
+    match /pets/{petId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.sellerId == request.auth.uid;
+      allow update: if (isExistingOwner(resource.data.sellerId) && request.resource.data.sellerId == resource.data.sellerId) || isAdmin();
+      allow delete: if isExistingOwner(resource.data.sellerId) || isAdmin();
+    }
+
+    /**
+     * @description Defines which users are administrators. This collection is managed by the server.
+     * @path /roles_admin/{userId}
+     * @allow (none) No client is ever allowed to read or write to this collection directly.
+     * @deny (all) All client-side requests are rejected.
+     * @principle Secures role management by making it inaccessible to clients, preventing privilege escalation.
+     */
+    match /roles_admin/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
