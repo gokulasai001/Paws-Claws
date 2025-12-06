@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { useAuth, useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useEffect } from 'react';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
@@ -46,7 +46,13 @@ export default function LoginPage() {
 
   const onSubmit: SubmitHandler<LoginSchema> = async (data) => {
     if (!auth) return;
-    initiateEmailSignIn(auth, data.email, data.password);
+    try {
+        await signInWithEmailAndPassword(auth, data.email, data.password);
+        // The onAuthStateChanged listener in the provider will handle the redirect.
+    } catch (error) {
+        console.error("Failed to sign in", error);
+        // Here you could show an error to the user, e.g., using a toast.
+    }
   };
 
   const handleGoogleSignIn = () => {

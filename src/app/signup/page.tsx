@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useAuth, useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,7 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useEffect } from 'react';
-import { updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 
 const signupSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required' }),
@@ -50,16 +49,17 @@ export default function SignupPage() {
 
   const onSubmit: SubmitHandler<SignupSchema> = async (data) => {
     if (!auth) return;
-    initiateEmailSignUp(auth, data.email, data.password);
-    
-    const unsubscribe = auth.onAuthStateChanged(async (user) => {
-      if (user) {
-        await updateProfile(user, {
-          displayName: `${data.firstName} ${data.lastName}`,
-        });
-        unsubscribe();
-      }
-    });
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
+      await updateProfile(user, {
+        displayName: `${data.firstName} ${data.lastName}`,
+      });
+      // The onAuthStateChanged listener in the provider will handle the redirect.
+    } catch (error) {
+      console.error("Error during sign up:", error);
+      // You could show an error to the user here.
+    }
   };
   
   const handleGoogleSignIn = () => {
