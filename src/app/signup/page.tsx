@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -18,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useEffect } from 'react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 const signupSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required' }),
@@ -32,6 +34,7 @@ export default function SignupPage() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
   const {
     register,
@@ -55,10 +58,18 @@ export default function SignupPage() {
       await updateProfile(user, {
         displayName: `${data.firstName} ${data.lastName}`,
       });
+      toast({
+        title: 'Account Created!',
+        description: 'You have successfully signed up. You will be redirected shortly.',
+      });
       // The onAuthStateChanged listener in the provider will handle the redirect.
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error during sign up:", error);
-      // You could show an error to the user here.
+      toast({
+        variant: 'destructive',
+        title: 'Sign Up Failed',
+        description: error.message || 'An unexpected error occurred during sign up.',
+      });
     }
   };
   
