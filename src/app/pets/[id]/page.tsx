@@ -1,3 +1,6 @@
+
+'use client';
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { pets } from '@/lib/data';
@@ -5,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Heart, ShoppingCart } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { useCart } from '@/context/cart-context';
 
 export function generateStaticParams() {
   return pets.map((pet) => ({
@@ -14,10 +18,15 @@ export function generateStaticParams() {
 
 export default function PetDetailPage({ params }: { params: { id: string } }) {
   const pet = pets.find((p) => p.id === params.id);
+  const { addToCart } = useCart();
 
   if (!pet) {
     notFound();
   }
+
+  const handleAddToCart = () => {
+    addToCart(pet);
+  };
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -68,7 +77,7 @@ export default function PetDetailPage({ params }: { params: { id: string } }) {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            <Button size="lg" className="flex-1" disabled={pet.availabilityStatus === 'Sold'}>
+            <Button size="lg" className="flex-1" disabled={pet.availabilityStatus === 'Sold'} onClick={handleAddToCart}>
               <ShoppingCart className="mr-2 h-5 w-5" />
               Add to Cart
             </Button>

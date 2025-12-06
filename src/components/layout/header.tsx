@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -16,6 +17,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useCart } from '@/context/cart-context';
+import { Badge } from '@/components/ui/badge';
 
 const navLinks = [
   { href: '/home', label: 'Home' },
@@ -25,6 +28,8 @@ const navLinks = [
 
 export function Header() {
   const isMobile = useIsMobile();
+  const { cartItems } = useCart();
+  const cartItemCount = cartItems.length;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -81,8 +86,11 @@ export function Header() {
             <Input placeholder="Search pets..." className="pl-9" />
           </div>
           <Button variant="ghost" size="icon" asChild>
-            <Link href="/cart">
+            <Link href="/cart" className="relative">
               <ShoppingCart className="h-5 w-5" />
+              {cartItemCount > 0 && (
+                <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center rounded-full p-0">{cartItemCount}</Badge>
+              )}
               <span className="sr-only">Shopping Cart</span>
             </Link>
           </Button>
@@ -100,8 +108,11 @@ export function Header() {
               <span className="sr-only">Search</span>
             </Button>
             <Button variant="ghost" size="icon" asChild>
-              <Link href="/cart">
+              <Link href="/cart" className="relative">
                 <ShoppingCart className="h-5 w-5" />
+                {cartItemCount > 0 && (
+                  <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center rounded-full p-0">{cartItemCount}</Badge>
+                )}
                 <span className="sr-only">Shopping Cart</span>
               </Link>
             </Button>

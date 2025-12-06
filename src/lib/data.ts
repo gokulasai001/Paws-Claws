@@ -1,3 +1,4 @@
+
 import type { Pet } from './types';
 
 export const pets: Pet[] = [
@@ -107,7 +108,7 @@ export const pets: Pet[] = [
     age: 2,
     price: 1300,
     healthStatus: 'Vaccinated and Healthy',
-    imageUrl: 'https://picsum.photos/seed/108/600/400',
+    imageUrl: 'https://images.unsplash.com/photo-1620287341056-49a2f1ab2fdc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyYWdkb2xsJTIwY2F0fGVufDB8fHx8MTc2NTExOTQ3OXww&ixlib=rb-4.1.0&q=80&w=1080',
     imageHint: 'ragdoll cat',
     description: 'Angel is a beautiful Ragdoll with a docile and placid temperament. She loves to be held and will go limp in your arms like a ragdoll.',
     sellerId: 'seller-456',
