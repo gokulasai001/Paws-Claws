@@ -1,5 +1,12 @@
-import Link from 'next/link';
+'use client';
 
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useForm, type SubmitHandler } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { useAuth, useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -10,8 +17,64 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useEffect } from 'react';
+import { updateProfile } from 'firebase/auth';
+
+const signupSchema = z.object({
+  firstName: z.string().min(1, { message: 'First name is required' }),
+  lastName: z.string().min(1, { message: 'Last name is required' }),
+  email: z.string().email({ message: 'Invalid email address' }),
+  password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
+});
+
+type SignupSchema = z.infer<typeof signupSchema>;
 
 export default function SignupPage() {
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignupSchema>({
+    resolver: zodResolver(signupSchema),
+  });
+
+  useEffect(() => {
+    if (user && !isUserLoading) {
+      router.push('/home');
+    }
+  }, [user, isUserLoading, router]);
+
+  const onSubmit: SubmitHandler<SignupSchema> = async (data) => {
+    if (!auth) return;
+    initiateEmailSignUp(auth, data.email, data.password);
+    
+    const unsubscribe = auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        await updateProfile(user, {
+          displayName: `${data.firstName} ${data.lastName}`,
+        });
+        unsubscribe();
+      }
+    });
+  };
+  
+  const handleGoogleSignIn = () => {
+    // Placeholder for Google sign-in logic
+    console.log('Sign up with Google clicked');
+  };
+
+  if (isUserLoading || user) {
+    return (
+      <div className="flex items-center justify-center min-h-[80vh]">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center justify-center min-h-[80vh] py-12">
       <Card className="mx-auto max-w-sm w-full">
@@ -22,16 +85,18 @@ export default function SignupPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action="/home">
+          <form onSubmit={handleSubmit(onSubmit)}>
             <div className="grid gap-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="first-name">First name</Label>
-                  <Input id="first-name" placeholder="Max" required />
+                  <Input id="first-name" placeholder="Max" {...register('firstName')} />
+                  {errors.firstName && <p className="text-destructive text-sm">{errors.firstName.message}</p>}
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="last-name">Last name</Label>
-                  <Input id="last-name" placeholder="Robinson" required />
+                  <Input id="last-name" placeholder="Robinson" {...register('lastName')} />
+                   {errors.lastName && <p className="text-destructive text-sm">{errors.lastName.message}</p>}
                 </div>
               </div>
               <div className="grid gap-2">
@@ -40,17 +105,19 @@ export default function SignupPage() {
                   id="email"
                   type="email"
                   placeholder="m@example.com"
-                  required
+                  {...register('email')}
                 />
+                {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" />
+                <Input id="password" type="password" {...register('password')}/>
+                {errors.password && <p className="text-destructive text-sm">{errors.password.message}</p>}
               </div>
-              <Button type="submit" className="w-full">
-                Create an account
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? 'Creating Account...' : 'Create an account'}
               </Button>
-              <Button variant="outline" className="w-full">
+              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} type="button">
                 Sign up with Google
               </Button>
             </div>
