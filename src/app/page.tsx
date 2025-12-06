@@ -56,7 +56,7 @@ export default function LoginPage() {
         toast({
           variant: 'destructive',
           title: 'Login Failed',
-          description: 'The email or password you entered is incorrect.',
+          description: 'The email or password you entered is incorrect. Please check your credentials or sign up.',
         });
     }
   };

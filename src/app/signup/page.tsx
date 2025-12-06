@@ -54,15 +54,21 @@ export default function SignupPage() {
     if (!auth) return;
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-      const user = userCredential.user;
-      await updateProfile(user, {
+      // It's important to await the profile update to ensure it completes
+      // before the auth state listener might redirect.
+      await updateProfile(userCredential.user, {
         displayName: `${data.firstName} ${data.lastName}`,
       });
+      
       toast({
         title: 'Account Created!',
-        description: 'You have successfully signed up. You will be redirected shortly.',
+        description: 'You have successfully signed up. Redirecting to home...',
       });
-      // The onAuthStateChanged listener in the provider will handle the redirect.
+      
+      // The onAuthStateChanged listener in the provider will handle the final redirect,
+      // but we could also force it here if needed after a short delay.
+      // setTimeout(() => router.push('/home'), 1500);
+
     } catch (error: any) {
       console.error("Error during sign up:", error);
       let errorMessage = 'An unexpected error occurred during sign up.';
@@ -78,7 +84,7 @@ export default function SignupPage() {
             errorMessage = 'The email address is not valid.';
             break;
           default:
-            errorMessage = error.message;
+            errorMessage = 'An error occurred during sign up. Please try again.';
         }
       }
       toast({
