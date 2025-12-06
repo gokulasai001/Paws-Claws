@@ -24,21 +24,19 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
 
   const addToCart = (pet: Pet) => {
-    setCartItems((prevItems) => {
-      const existingItem = prevItems.find((item) => item.id === pet.id);
-      if (existingItem) {
-        toast({
-            title: `${pet.name} is already in your cart!`,
-            description: "You can't add the same pet twice.",
-        });
-        return prevItems;
-      }
+    const existingItem = cartItems.find((item) => item.id === pet.id);
+    if (existingItem) {
+      toast({
+        title: `${pet.name} is already in your cart!`,
+        description: "You can't add the same pet twice.",
+      });
+    } else {
+      setCartItems((prevItems) => [...prevItems, { ...pet, quantity: 1 }]);
       toast({
         title: 'Added to cart!',
         description: `${pet.name} has been added to your cart.`,
       });
-      return [...prevItems, { ...pet, quantity: 1 }];
-    });
+    }
   };
 
   const removeFromCart = (petId: string) => {
