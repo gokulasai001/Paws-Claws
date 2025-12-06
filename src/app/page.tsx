@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useEffect } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
@@ -30,6 +31,7 @@ export default function LoginPage() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
   const {
     register,
     handleSubmit,
@@ -51,7 +53,11 @@ export default function LoginPage() {
         // The onAuthStateChanged listener in the provider will handle the redirect.
     } catch (error) {
         console.error("Failed to sign in", error);
-        // Here you could show an error to the user, e.g., using a toast.
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: 'The email or password you entered is incorrect.',
+        });
     }
   };
 
