@@ -18,7 +18,7 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const navLinks = [
-  { href: '/', label: 'Home' },
+  { href: '/home', label: 'Home' },
   { href: '/pets', label: 'All Pets' },
   { href: '/breed-finder', label: 'Breed Finder' },
 ];
@@ -31,7 +31,7 @@ export function Header() {
       <div className="container flex h-16 items-center">
         {!isMobile && (
           <>
-            <Link href="/" className="mr-6 flex items-center space-x-2">
+            <Link href="/home" className="mr-6 flex items-center space-x-2">
               <Logo />
             </Link>
             <nav className="flex items-center gap-6 text-sm">
@@ -57,7 +57,7 @@ export function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-3/4 sm:w-1/2">
-              <Link href="/" className="mb-8">
+              <Link href="/home" className="mb-8">
                 <Logo />
               </Link>
               <nav className="flex flex-col gap-6 text-lg font-medium">
@@ -91,7 +91,7 @@ export function Header() {
         
         {isMobile && (
           <div className="flex flex-1 items-center justify-end gap-2">
-            <Link href="/">
+            <Link href="/home">
               <Logo className="[&>span]:hidden"/>
             </Link>
             <div className="flex-1" />
@@ -133,7 +133,7 @@ function UserMenu() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/login">Login</Link>
+          <Link href="/">Login</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/signup">Sign Up</Link>
