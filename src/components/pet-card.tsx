@@ -39,7 +39,7 @@ export function PetCard({ pet, className }: PetCardProps) {
         <p className="text-sm text-muted-foreground">{pet.breed}</p>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between items-center">
-        <p className="text-lg font-bold text-foreground">${pet.price.toLocaleString()}</p>
+        <p className="text-lg font-bold text-foreground">₹{pet.price.toLocaleString()}</p>
         <Button asChild disabled={pet.availabilityStatus === 'Sold'}>
           <Link href={`/pets/${pet.id}`}>View Details</Link>
         </Button>

@@ -39,7 +39,7 @@ export default function PetDetailPage({ params }: { params: { id: string } }) {
           <h1 className="font-headline text-5xl md:text-6xl">{pet.name}</h1>
           <p className="text-xl text-muted-foreground mt-2">{pet.breed}</p>
           
-          <div className="text-4xl font-bold text-primary my-6">${pet.price.toLocaleString()}</div>
+          <div className="text-4xl font-bold text-primary my-6">₹{pet.price.toLocaleString()}</div>
 
           <p className="text-lg leading-relaxed">{pet.description}</p>
           

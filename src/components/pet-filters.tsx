@@ -82,7 +82,7 @@ export function PetFilters({ allPets }: PetFiltersProps) {
           </SelectContent>
         </Select>
         <div className="md:col-span-2 lg:col-span-4">
-          <Label>Price Range: ${priceRange[0]} - ${priceRange[1]}</Label>
+          <Label>Price Range: ₹{priceRange[0]} - ₹{priceRange[1]}</Label>
           <Slider
             min={0}
             max={3000}
