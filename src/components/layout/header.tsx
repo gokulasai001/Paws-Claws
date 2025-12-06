@@ -1,0 +1,144 @@
+'use client';
+
+import Link from 'next/link';
+import { Menu, Search, ShoppingCart, User } from 'lucide-react';
+
+import { Logo } from '@/components/icons/logo';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useIsMobile } from '@/hooks/use-mobile';
+
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/pets', label: 'All Pets' },
+  { href: '/breed-finder', label: 'Breed Finder' },
+];
+
+export function Header() {
+  const isMobile = useIsMobile();
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center">
+        {!isMobile && (
+          <>
+            <Link href="/" className="mr-6 flex items-center space-x-2">
+              <Logo />
+            </Link>
+            <nav className="flex items-center gap-6 text-sm">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="transition-colors hover:text-foreground/80 text-foreground/60"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </>
+        )}
+        
+        {isMobile && (
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="mr-4">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Toggle Menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-3/4 sm:w-1/2">
+              <Link href="/" className="mb-8">
+                <Logo />
+              </Link>
+              <nav className="flex flex-col gap-6 text-lg font-medium">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="transition-colors hover:text-foreground/80 text-foreground/60"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+            </SheetContent>
+          </Sheet>
+        )}
+        
+        {!isMobile && <div className="flex flex-1 items-center justify-end gap-4">
+          <div className="relative w-full max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input placeholder="Search pets..." className="pl-9" />
+          </div>
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/cart">
+              <ShoppingCart className="h-5 w-5" />
+              <span className="sr-only">Shopping Cart</span>
+            </Link>
+          </Button>
+          <UserMenu />
+        </div>}
+        
+        {isMobile && (
+          <div className="flex flex-1 items-center justify-end gap-2">
+            <Link href="/">
+              <Logo className="[&>span]:hidden"/>
+            </Link>
+            <div className="flex-1" />
+            <Button variant="ghost" size="icon">
+              <Search className="h-5 w-5" />
+              <span className="sr-only">Search</span>
+            </Button>
+            <Button variant="ghost" size="icon" asChild>
+              <Link href="/cart">
+                <ShoppingCart className="h-5 w-5" />
+                <span className="sr-only">Shopping Cart</span>
+              </Link>
+            </Button>
+            <UserMenu />
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
+
+function UserMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon">
+          <User className="h-5 w-5" />
+          <span className="sr-only">User Menu</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>My Account</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/profile">Profile</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/cart">Cart</Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/login">Login</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/signup">Sign Up</Link>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

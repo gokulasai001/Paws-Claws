@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "golden-retriever-1",
+      "description": "A happy golden retriever playing in a field.",
+      "imageUrl": "https://images.unsplash.com/photo-1602241628512-459cdd3234fe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxnb2xkZW4lMjByZXRyaWV2ZXJ8ZW58MHx8fHwxNzY0OTY1OTIxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "golden retriever"
+    },
+    {
+      "id": "french-bulldog-1",
+      "description": "A cute French Bulldog puppy sitting on the grass.",
+      "imageUrl": "https://images.unsplash.com/photo-1626285861696-9f0bf5a49c6d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxmcmVuY2glMjBidWxsZG9nfGVufDB8fHx8MTc2NDk3NzQ4M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "french bulldog"
+    },
+    {
+      "id": "siamese-cat-1",
+      "description": "An elegant Siamese cat with blue eyes.",
+      "imageUrl": "https://images.unsplash.com/photo-1572590603603-f828f6682212?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzaWFtZXNlJTIwY2F0fGVufDB8fHx8MTc2NDkyMDQxOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "siamese cat"
+    },
+    {
+      "id": "persian-cat-1",
+      "description": "A fluffy white Persian cat lounging on a sofa.",
+      "imageUrl": "https://images.unsplash.com/photo-1604242251651-546f5f05ccb7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzaWFuJTIwY2F0fGVufDB8fHx8MTc2NDk4MjAyOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "persian cat"
+    },
+    {
+      "id": "german-shepherd-1",
+      "description": "A loyal German Shepherd standing in a forest.",
+      "imageUrl": "https://images.unsplash.com/photo-1575785662490-1e3ce6806ed5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxnZXJtYW4lMjBzaGVwaGVyZHxlbnwwfHx8fDE3NjQ5MzQyMDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "german shepherd"
+    },
+    {
+      "id": "maine-coon-1",
+      "description": "A large Maine Coon cat with a majestic mane.",
+      "imageUrl": "https://images.unsplash.com/photo-1614381016538-5f80a0852fea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWFpbmUlMjBjb29ufGVufDB8fHx8MTc2NDk4MjAyOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "maine coon"
+    },
+    {
+      "id": "labrador-1",
+      "description": "A playful Labrador Retriever with a ball.",
+      "imageUrl": "https://images.unsplash.com/photo-1524401033441-e87cab019093?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxsYWJyYWRvciUyMHJldHJpZXZlcnxlbnwwfHx8fDE3NjUwMDE5NzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "labrador retriever"
+    },
+    {
+      "id": "ragdoll-cat-1",
+      "description": "A beautiful Ragdoll cat with striking blue eyes.",
+      "imageUrl": "https://picsum.photos/seed/108/600/400",
+      "imageHint": "ragdoll cat"
+    },
+    {
+      "id": "hero-banner-1",
+      "description": "A person happily cuddling with their dog on a sunny day.",
+      "imageUrl": "https://images.unsplash.com/photo-1629413043337-796e1606f1e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZXJzb24lMjBkb2d8ZW58MHx8fHwxNzY0OTQxMzk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person dog"
+    }
+  ]
 }
