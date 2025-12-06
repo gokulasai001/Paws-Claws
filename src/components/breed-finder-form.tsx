@@ -134,7 +134,7 @@ export function BreedFinderForm() {
 
         {result && (
           <div className="mt-12">
-            <h3 className="font-headline text-3xl text-center mb-6">Your Purrfect Matches!</h3>
+            <h3 className="font-headline text-3xl text-center mb-6">Your Perfect Matches!</h3>
             <div className="space-y-8">
               <Card>
                 <CardHeader>
